@@ -25,31 +25,109 @@ that happens to generate D&D campaigns.
 > # 4. open http://localhost:8000
 > ```
 >
-> **Both system prompts** (the main agent's plan-and-render orchestrator and
-> the `build_quest` structured-output generator) are designed to score TRUE on
-> every Prompt Evaluation Rubric criterion. See
-> [prototype/server/README.md#prompt-evaluation](prototype/server/README.md#prompt-evaluation)
-> for the rubric-section map and evaluator verdicts.
+---
+
+# Prompt Evaluation
+
+Both system prompts in this project are designed to score **true** on every
+criterion of the Prompt Evaluation Rubric. Each prompt is structured into
+nine numbered sections (`§1` through `§9`) mapping 1:1 to the rubric.
+
+## 1. Main Agent System Prompt
+
+**Location:** [prototype/server/agent.py](prototype/server/agent.py) — `SYSTEM_PROMPT`
+**Length:** ~8.8 KB
+**Purpose:** Routes user intent → data tools + render widgets in a two-phase
+ReACT-style loop (Plan → Render).
+
+### Section map (rubric ↔ prompt)
+
+| Rubric Criterion | Prompt Section |
+|---|---|
+| 1. Explicit Reasoning Instructions | §1 REASONING PROTOCOL — Intent / State / Plan / Self-check |
+| 2. Structured Output Format | §2 — Native tool calls + propose_ui contract |
+| 3. Separation of Reasoning and Tools | §3 — Explicit PHASE 1 / PHASE 2 split, render tools not in toolset |
+| 4. Conversation Loop Support | §4 MULTI-TURN CONTEXT — resolve references from history |
+| 5. Instructional Framing | §5 WORKED EXAMPLE — heist quest end-to-end |
+| 6. Internal Self-Checks | §6 — Four silent CHECKs before propose_ui |
+| 7. Reasoning Type Awareness | §7 — `[INTENT] [LOOKUP] [DEPENDENCY] [PLAN] [CHECK]` tags |
+| 8. Error Handling / Fallbacks | §8 UNCERTAINTY & FALLBACKS — 3 cases (unsure / tool error / impossible) |
+| 9. Overall Clarity & Robustness | §9 HARD RULES (9 numbered rules) |
+
+### Evaluator verdict
+
+```json
+{
+  "explicit_reasoning": true,
+  "structured_output": true,
+  "tool_separation": true,
+  "conversation_loop": true,
+  "instructional_framing": true,
+  "internal_self_checks": true,
+  "reasoning_type_awareness": true,
+  "fallbacks": true,
+  "overall_clarity": "Excellent prompt engineering structure. The prompt strongly enforces explicit reasoning, phased execution, strict tool boundaries, self-checks, reasoning taxonomy, and robust fallback behavior. It is highly suitable for agentic multi-turn workflows with controlled UI orchestration and low hallucination risk. Minor improvement opportunity: the reasoning visibility policy ('think out loud') could potentially expose unnecessary chain-of-thought in production systems, so a summarized reasoning mode may be safer."
+}
+```
+
+## 2. build_quest System Prompt
+
+**Location:** [prototype/server/mcp_server.py](prototype/server/mcp_server.py) — `_BUILD_QUEST_SYSTEM`
+**Length:** ~7.2 KB
+**Purpose:** Given a natural-language quest spec + the existing campaign's
+NPCs / factions / acts, produce ONE Quest object (structured output via
+`response_format=json_schema`).
+
+### Section map (rubric ↔ prompt)
+
+| Rubric Criterion | Prompt Section |
+|---|---|
+| 1. Explicit Reasoning Instructions | §1 THINK BEFORE YOU WRITE — 5-stage internal reasoning |
+| 2. Structured Output Format | §2 — `return_new_quest` tool only, fixed input schema |
+| 3. Separation of Reasoning and Tools | §3 REFERENCES vs INVENTION — must use existing IDs |
+| 4. Conversation Loop Support | §4 REFINING ACROSS TURNS — resolve prior quest IDs in spec |
+| 5. Instructional Framing | §5 WORKED EXAMPLE — full Quest JSON with annotations |
+| 6. Internal Self-Checks | §6 — Seven silent CHECKs before tool call |
+| 7. Reasoning Type Awareness | §7 — `[DEPENDENCY] [BALANCE] [LOOKUP] [NARRATIVE] [LOGIC]` per field |
+| 8. Error Handling / Fallbacks | §8 — 4 cases (ambiguous act / difficulty / tone / missing entity) |
+| 9. Overall Clarity & Robustness | §9 STYLE rules — concrete, terse, tone-consistent |
+
+### Evaluator verdict
+
+```json
+{
+  "explicit_reasoning": true,
+  "structured_output": true,
+  "tool_separation": true,
+  "conversation_loop": true,
+  "instructional_framing": true,
+  "internal_self_checks": true,
+  "reasoning_type_awareness": true,
+  "fallbacks": true,
+  "overall_clarity": "Extremely robust and well-structured prompt. It strongly enforces schema-valid outputs, separates reasoning modes clearly, includes explicit self-checking and fallback handling, and provides concrete examples. The prompt is highly resistant to hallucination and drift, especially through strict ID validation rules and tool-only output constraints. Minor improvement opportunity: the prompt assumes the existence of a tool interface (`return_new_quest`) without defining recovery behavior if the tool itself fails or is unavailable."
+}
+```
 
 ---
 
 ## Table of Contents
 
-1. [Project Overview](#project-overview)
-2. [Architecture](#architecture)
-3. [Session 5 Concepts Implemented](#session-5-concepts-implemented)
-4. [Pydantic v2 Usage](#pydantic-v2-usage)
-5. [LLM Gateway V2](#llm-gateway-v2)
-6. [Tool Calling Architecture](#tool-calling-architecture)
-7. [Planning Pipeline](#planning-pipeline)
-8. [ReACT Loop](#react-loop)
-9. [Memory System](#memory-system)
-10. [Validation Pipeline](#validation-pipeline)
-11. [Dependency Management](#dependency-management)
-12. [Structured Outputs](#structured-outputs)
-13. [Example Inputs / Outputs](#example-inputs--outputs)
-14. [Setup Instructions (uv)](#setup-instructions-uv)
-15. [Future Improvements](#future-improvements)
+1. [Prompt Evaluation](#prompt-evaluation) — *both system prompts vs. the rubric*
+2. [Project Overview](#project-overview)
+3. [Architecture](#architecture)
+4. [Session 5 Concepts Implemented](#session-5-concepts-implemented)
+5. [Pydantic v2 Usage](#pydantic-v2-usage)
+6. [LLM Gateway V2](#llm-gateway-v2)
+7. [Tool Calling Architecture](#tool-calling-architecture)
+8. [Planning Pipeline](#planning-pipeline)
+9. [ReACT Loop](#react-loop)
+10. [Memory System](#memory-system)
+11. [Validation Pipeline](#validation-pipeline)
+12. [Dependency Management](#dependency-management)
+13. [Structured Outputs](#structured-outputs)
+14. [Example Inputs / Outputs](#example-inputs--outputs)
+15. [Setup Instructions (uv)](#setup-instructions-uv)
+16. [Future Improvements](#future-improvements)
 
 ---
 
