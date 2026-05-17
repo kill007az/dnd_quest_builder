@@ -1,0 +1,71 @@
+# ───────────────────────────────────────────────────────────────
+# SECRETS — never commit any .env file. Provider API keys live in
+# material/.env and would leak if pushed.
+# ───────────────────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+material/.env
+material/.env.*
+!material/.env.example
+material/llm_gatewayV2/.env
+material/llm_gatewayV2/.env.*
+
+# ───────────────────────────────────────────────────────────────
+# Python / uv
+# ───────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environments
+.venv/
+venv/
+env/
+material/llm_gatewayV2/.venv/
+
+# uv build artifacts
+.uv-cache/
+dist/
+build/
+*.egg-info/
+
+# ───────────────────────────────────────────────────────────────
+# Runtime state (regenerated from sample_blueprint.py)
+# ───────────────────────────────────────────────────────────────
+prototype/data/current_blueprint.json
+prototype/data/state.json
+
+# Per-app campaign memory used by /app pipeline (not the prototype)
+campaigns/
+
+# llm_gatewayV2's SQLite log
+material/llm_gatewayV2/gateway_v2.db
+material/llm_gatewayV2/*.db
+
+# ───────────────────────────────────────────────────────────────
+# macOS / Windows / IDE detritus
+# ───────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+__MACOSX/
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ───────────────────────────────────────────────────────────────
+# The zip the gateway was originally distributed in — we have the
+# extracted llm_gatewayV2/ directory; the zip is redundant.
+# ───────────────────────────────────────────────────────────────
+material/*.zip
+
+# ───────────────────────────────────────────────────────────────
+# Logs / coverage / pytest
+# ───────────────────────────────────────────────────────────────
+*.log
+.coverage
+.pytest_cache/
+htmlcov/

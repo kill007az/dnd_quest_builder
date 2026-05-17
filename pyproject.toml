@@ -1,0 +1,43 @@
+[project]
+name = "dnd-quest-builder"
+version = "0.1.0"
+description = "D&D Campaign Planning Agent — AI Campaign Architect"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    # LLM access is via the llm_gatewayV2 FastAPI service (material/llm_gatewayV2/).
+    # The V2 client uses httpx; no provider SDKs are imported by this codebase.
+    "httpx>=0.27.0",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.5.0",
+    "python-dotenv>=1.0.0",
+    "rich>=13.0.0",
+    "typer>=0.12.0",
+    "networkx>=3.3",
+    "aiofiles>=24.1.0",
+    # Prototype UI host (prototype/server/) — FastMCP + Prefab UI + FastAPI
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "fastmcp>=3.3.0",
+    "prefab-ui",
+    # llm_gatewayV2 (material/llm_gatewayV2) brings its own deps but we
+    # piggy-back on the project venv to avoid double installs on Windows.
+    "jsonschema>=4.21",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.23.0",
+    "pytest-rich>=0.1.1",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
